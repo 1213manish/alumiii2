@@ -1,0 +1,28 @@
+# Root files
+/mongodb.zip
+/mongodb_ext.zip
+/mongodb_temp/
+/mongodb_ext_temp/
+
+# IDE files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local environment and generated files
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+node_modules/
+dist/
+.venv/
+venv/
+
+# Local archive retained outside the replacement Django backend
+/backend_laravel_archive/
