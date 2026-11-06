@@ -1,0 +1,21 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { Search, BookOpen, Award, Newspaper, X } from 'lucide-react';
+import api from '../../lib/api';
+import useAuthStore from '../../store/authStore';
+import toast from 'react-hot-toast';
+
+export default function StoriesPage() {
+  const [category,setCategory]=useState(''); const [search,setSearch]=useState(''); const [showForm,setShowForm]=useState(false);
+  const [form,setForm]=useState({title:'',category:'achievement',content:''});
+  const user=useAuthStore(s=>s.user); const qc=useQueryClient();
+  const {data:stories=[],isLoading}=useQuery({queryKey:['stories',category,search],queryFn:()=>api.get('/stories',{params:{category,search}}).then(r=>r.data)});
+  const create=useMutation({mutationFn:()=>api.post('/stories',form),onSuccess:()=>{toast.success('Story published');setShowForm(false);setForm({title:'',category:'achievement',content:''});qc.invalidateQueries({queryKey:['stories']});},onError:e=>toast.error(e.response?.data?.detail||'Could not publish story')});
+  return <div className="space-y-6 animate-fade-in">
+    <div className="flex flex-wrap justify-between items-center gap-4"><div><h2 className="section-title !mb-1 !text-2xl">Stories & News</h2><p className="text-slate-400 text-sm">Career journeys, alumni achievements, and campus news</p></div>{['alumni','admin'].includes(user?.role)&&<button onClick={()=>setShowForm(true)} className="btn-primary py-2.5 px-5 text-sm">Share a story</button>}</div>
+    <div className="flex flex-wrap gap-3"><div className="flex gap-1 bg-white/5 border border-white/10 rounded-xl p-1">{[['','All'],['achievement','Achievements'],['news','News'],['blog','Blog']].map(([v,l])=><button key={v} onClick={()=>setCategory(v)} className={`px-4 py-2 rounded-lg text-sm ${category===v?'bg-brand-600 text-white':'text-slate-400'}`}>{l}</button>)}</div><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search stories" className="input-field flex-1 min-w-48"/></div>
+    {isLoading?<p className="text-slate-400">Loading stories…</p>:stories.length===0?<div className="glass-card p-12 text-center text-slate-400">No stories found yet.</div>:<div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">{stories.map(story=><Link key={story.id} to={`/stories/${story.id}`} className="glass-card pointer-glow p-6 hover:border-brand-500/40"><div className="flex items-center gap-2 text-brand-300 text-sm mb-3">{story.category==='achievement'?<Award className="w-4 h-4"/>:<Newspaper className="w-4 h-4"/>}{story.category}</div><h3 className="text-white text-xl font-semibold mb-2">{story.title}</h3><p className="text-slate-400 line-clamp-4">{story.content}</p><div className="text-xs text-slate-500 mt-4">By {story.author} · {new Date(story.created_at).toLocaleDateString()}</div></Link>)}</div>}
+    {showForm&&<div className="fixed inset-0 z-50 bg-slate-950/80 grid place-items-center p-4"><form onSubmit={e=>{e.preventDefault();create.mutate();}} className="glass-card p-7 w-full max-w-2xl space-y-4"><div className="flex justify-between"><h3 className="text-white text-xl font-semibold">Share with the community</h3><button type="button" onClick={()=>setShowForm(false)}><X/></button></div><input className="input-field" placeholder="Title" required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/><select className="input-field" value={form.category} onChange={e=>setForm({...form,category:e.target.value})}><option value="achievement">Achievement</option><option value="news">News</option><option value="blog">Blog</option></select><textarea className="input-field min-h-48" placeholder="Write the story" required value={form.content} onChange={e=>setForm({...form,content:e.target.value})}/><button className="btn-primary" disabled={create.isPending}>Publish</button></form></div>}
+  </div>;
+}
