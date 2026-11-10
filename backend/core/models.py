@@ -60,8 +60,13 @@ class Application(models.Model):
         constraints = [models.UniqueConstraint(fields=['job','applicant'], name='one_application_per_student_job')]
 
 class Connection(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        ACCEPTED = 'accepted', 'Accepted'
+        DECLINED = 'declined', 'Declined'
     requester = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_connections')
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_connections')
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints = [models.UniqueConstraint(fields=['requester','recipient'], name='unique_connection_request')]
@@ -71,9 +76,15 @@ class Story(models.Model):
         ACHIEVEMENT='achievement','Achievement'
         NEWS='news','News'
         BLOG='blog','Blog'
+        DONATION='donation','Donation request'
+    class Status(models.TextChoices):
+        PENDING='pending','Pending review'
+        APPROVED='approved','Approved'
+        REJECTED='rejected','Rejected'
     title = models.CharField(max_length=200)
     content = models.TextField()
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.NEWS)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='stories')
     created_at = models.DateTimeField(auto_now_add=True)
     is_featured = models.BooleanField(default=False)
