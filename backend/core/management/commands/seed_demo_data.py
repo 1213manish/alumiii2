@@ -95,6 +95,6 @@ class Command(BaseCommand):
             ('Career conversations: turning data into decisions','Kabir shares a few lessons from moving from business coursework into consulting and analytics.','blog','kabir.singh@example.com'),
         ]
         for title, content, category, author in stories:
-            Story.objects.get_or_create(title=title, defaults={'content':content,'category':category,'author':users[author]})
+            Story.objects.get_or_create(title=title, defaults={'content':content,'category':category,'author':users[author],'status':Story.Status.APPROVED})
 
         self.stdout.write(self.style.SUCCESS('Demo data is ready: admin, alumni, and student roles; 7 opportunities, 4 applications, 4 alumni profiles, and 4 stories. Password: password'))
