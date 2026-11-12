@@ -46,6 +46,34 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Choose Student or Alumni.')
         return value
 
+class AdminUserSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8, required=False)
+    class Meta:
+        model = User
+        fields = ['id','name','email','role','phone','department','graduation_year','current_company','designation','password','date_joined']
+        read_only_fields = ['id','date_joined']
+    def validate(self, attrs):
+        if self.instance is None and not attrs.get('password'):
+            raise serializers.ValidationError({'password':'A password is required when creating a user.'})
+        return attrs
+    def create(self, validated_data):
+        email = validated_data['email']
+        password = validated_data.pop('password')
+        role = validated_data.get('role')
+        return User.objects.create_user(username=email, password=password, is_staff=role == User.Role.ADMIN, **validated_data)
+    def update(self, instance, validated_data):
+        password = validated_data.pop('password', None)
+        if 'email' in validated_data:
+            instance.username = validated_data['email']
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        if 'role' in validated_data:
+            instance.is_staff = validated_data['role'] == User.Role.ADMIN
+        if password:
+            instance.set_password(password)
+        instance.save()
+        return instance
+
 class JobSerializer(serializers.ModelSerializer):
     posted_by = serializers.CharField(source='posted_by.name', read_only=True)
     skills_required = SkillNamesField(required=False)

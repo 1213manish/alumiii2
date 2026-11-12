@@ -2,10 +2,11 @@ from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from rest_framework import generics, permissions, status
+from rest_framework.permissions import IsAdminUser
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from .models import Job, Application, Connection, Story, Skill
-from .serializers import UserSerializer, RegisterSerializer, JobSerializer, ApplicationSerializer, ConnectionSerializer, StorySerializer, SkillSerializer
+from .serializers import UserSerializer, RegisterSerializer, AdminUserSerializer, JobSerializer, ApplicationSerializer, ConnectionSerializer, StorySerializer, SkillSerializer
 User = get_user_model()
 
 class RegisterView(generics.CreateAPIView):
@@ -36,7 +37,36 @@ def admin_overview(request):
         'jobs': Job.objects.filter(is_active=True).count(),
         'applications': Application.objects.count(),
         'stories': Story.objects.count(),
+        'pending_stories': Story.objects.filter(status=Story.Status.PENDING).count(),
+        'pending_connections': Connection.objects.filter(status=Connection.Status.PENDING, recipient__role='alumni').count(),
     })
+
+@api_view(['GET','POST'])
+@permission_classes([IsAdminUser])
+def admin_users(request):
+    if request.method == 'GET':
+        queryset = User.objects.order_by('-date_joined')
+        role = request.query_params.get('role')
+        search = request.query_params.get('search')
+        if role: queryset = queryset.filter(role=role)
+        if search: queryset = queryset.filter(Q(name__icontains=search) | Q(email__icontains=search))
+        return Response(AdminUserSerializer(queryset, many=True).data)
+    serializer = AdminUserSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    return Response(AdminUserSerializer(serializer.save()).data, status=status.HTTP_201_CREATED)
+
+@api_view(['PATCH','DELETE'])
+@permission_classes([IsAdminUser])
+def admin_user_detail(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if request.method == 'PATCH':
+        serializer = AdminUserSerializer(target, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        return Response(AdminUserSerializer(serializer.save()).data)
+    if target.pk == request.user.pk:
+        return Response({'detail':'You cannot delete your own administrator account.'}, status=status.HTTP_400_BAD_REQUEST)
+    target.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 class JobListView(generics.ListCreateAPIView):
     serializer_class = JobSerializer
