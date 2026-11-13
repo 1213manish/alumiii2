@@ -68,6 +68,23 @@ def admin_user_detail(request, pk):
     target.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def admin_story_queue(request):
+    stories = Story.objects.select_related('author').order_by('status','-created_at')
+    return Response(StorySerializer(stories, many=True).data)
+
+@api_view(['PATCH'])
+@permission_classes([IsAdminUser])
+def review_story(request, pk):
+    story = get_object_or_404(Story, pk=pk)
+    next_status = request.data.get('status')
+    if next_status not in [Story.Status.APPROVED, Story.Status.REJECTED]:
+        return Response({'detail':'Choose approve or reject.'}, status=status.HTTP_400_BAD_REQUEST)
+    story.status = next_status
+    story.save(update_fields=['status'])
+    return Response(StorySerializer(story).data)
+
 class JobListView(generics.ListCreateAPIView):
     serializer_class = JobSerializer
     def get_queryset(self):
@@ -152,7 +169,7 @@ def connect(request, pk):
 class StoryListView(generics.ListCreateAPIView):
     serializer_class = StorySerializer; permission_classes = [permissions.AllowAny]
     def get_queryset(self):
-        qs = Story.objects.select_related('author').order_by('-is_featured','-created_at')
+        qs = Story.objects.filter(status=Story.Status.APPROVED).select_related('author').order_by('-is_featured','-created_at')
         category = self.request.query_params.get('category')
         if category: qs = qs.filter(category=category)
         search = self.request.query_params.get('search')

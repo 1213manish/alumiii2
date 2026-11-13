@@ -124,6 +124,6 @@ class StorySerializer(serializers.ModelSerializer):
     author = serializers.CharField(source='author.name', read_only=True)
     class Meta:
         model = Story
-        fields = ['id','title','content','category','author','created_at','is_featured']
-        read_only_fields = ['id','author','created_at','is_featured']
+        fields = ['id','title','content','category','author','created_at','is_featured','status']
+        read_only_fields = ['id','author','created_at','is_featured','status']
 
