@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.utils import timezone
 from .models import User, Skill, Job, Application, Connection, Story
 
 class SkillSerializer(serializers.ModelSerializer):
@@ -85,6 +86,10 @@ class JobSerializer(serializers.ModelSerializer):
         model = Job
         fields = ['id','title','company','description','type','location','salary_min','salary_max','salary_range','deadline','skills_required','posted_by','created_at','applications_count','matching_skills','match_score']
         read_only_fields = ['id','posted_by','created_at']
+    def validate_deadline(self, value):
+        if value and value < timezone.localdate():
+            raise serializers.ValidationError('The application deadline cannot be in the past.')
+        return value
     def get_salary_range(self, obj): return {'min': obj.salary_min, 'max': obj.salary_max}
     def get_matching_skills(self, obj):
         user = self.context['request'].user

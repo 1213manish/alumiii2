@@ -111,6 +111,15 @@ class JobListView(generics.ListCreateAPIView):
 class JobDetailView(generics.RetrieveAPIView):
     queryset = Job.objects.filter(is_active=True).prefetch_related('skills_required','applications'); serializer_class = JobSerializer; permission_classes = [permissions.AllowAny]
 
+@api_view(['DELETE'])
+def admin_delete_job(request, pk):
+    if request.user.role != User.Role.ADMIN and not request.user.is_staff:
+        return Response({'detail':'Admin access required.'}, status=status.HTTP_403_FORBIDDEN)
+    job = get_object_or_404(Job, pk=pk)
+    job.is_active = False
+    job.save(update_fields=['is_active'])
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
 @api_view(['POST'])
 def apply_job(request, pk):
     if request.user.role != 'student': return Response({'detail':'Only students can apply for jobs.'}, status=403)
