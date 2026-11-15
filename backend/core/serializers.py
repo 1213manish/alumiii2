@@ -120,10 +120,18 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
 class ConnectionSerializer(serializers.ModelSerializer):
     recipient_name = serializers.CharField(source='recipient.name', read_only=True)
+    requester_name = serializers.CharField(source='requester.name', read_only=True)
+    requester_department = serializers.CharField(source='requester.department', read_only=True)
+    requester_graduation_year = serializers.IntegerField(source='requester.graduation_year', read_only=True, allow_null=True)
+    requester_designation = serializers.CharField(source='requester.designation', read_only=True)
+    requester_current_company = serializers.CharField(source='requester.current_company', read_only=True)
+    requester_skills = SkillNamesField(source='requester.skills', read_only=True)
+    recipient_designation = serializers.CharField(source='recipient.designation', read_only=True)
+    recipient_current_company = serializers.CharField(source='recipient.current_company', read_only=True)
     class Meta:
         model = Connection
-        fields = ['id','requester','recipient','recipient_name','created_at']
-        read_only_fields = ['id','requester','created_at']
+        fields = ['id','requester','requester_name','requester_department','requester_graduation_year','requester_designation','requester_current_company','requester_skills','recipient','recipient_name','recipient_designation','recipient_current_company','status','created_at']
+        read_only_fields = ['id','requester','created_at','status']
 
 class StorySerializer(serializers.ModelSerializer):
     author = serializers.CharField(source='author.name', read_only=True)

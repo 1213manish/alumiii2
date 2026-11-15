@@ -168,6 +168,28 @@ class DirectoryView(generics.ListAPIView):
             if value: qs = qs.filter(**{f'{field}__icontains' if field != 'graduation_year' else field:value})
         return qs.order_by('name')
 
+class ConnectionRequestsView(generics.ListAPIView):
+    serializer_class = ConnectionSerializer
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == User.Role.ALUMNI:
+            return Connection.objects.filter(recipient=user).select_related('requester','recipient').prefetch_related('requester__skills').order_by('-created_at')
+        if user.role == User.Role.STUDENT:
+            return Connection.objects.filter(requester=user).select_related('requester','recipient').prefetch_related('requester__skills').order_by('-created_at')
+        return Connection.objects.none()
+
+@api_view(['PATCH'])
+def respond_to_connection(request, pk):
+    connection = get_object_or_404(Connection, pk=pk)
+    if request.user.role != User.Role.ALUMNI or connection.recipient_id != request.user.id:
+        return Response({'detail':'Only the recipient alumni can respond to this request.'}, status=status.HTTP_403_FORBIDDEN)
+    next_status = request.data.get('status')
+    if next_status not in [Connection.Status.ACCEPTED, Connection.Status.DECLINED]:
+        return Response({'detail':'Choose accept or decline.'}, status=status.HTTP_400_BAD_REQUEST)
+    connection.status = next_status
+    connection.save(update_fields=['status'])
+    return Response(ConnectionSerializer(connection).data)
+
 @api_view(['POST'])
 def connect(request, pk):
     if request.user.pk == int(pk): return Response({'detail':'You cannot connect to yourself.'}, status=400)
