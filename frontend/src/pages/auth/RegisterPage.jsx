@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff, Loader2, CheckCircle } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
+import SkillsPicker from '../../components/SkillsPicker';
 import toast from 'react-hot-toast';
 
 const schema = z.object({
@@ -14,6 +15,7 @@ const schema = z.object({
   password_confirmation: z.string(),
   role:             z.enum(['alumni', 'student']),
   phone:            z.string().optional(),
+  skills:            z.array(z.string()).default([]),
 }).refine(d => d.password === d.password_confirmation, {
   message: "Passwords don't match",
   path: ['password_confirmation'],
@@ -24,9 +26,9 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const { register: registerUser, isLoading } = useAuthStore();
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { role: 'alumni' },
+    defaultValues: { role: 'alumni', skills: [] },
   });
 
   const onSubmit = async (data) => {
@@ -67,6 +69,11 @@ export default function RegisterPage() {
             <option value="student">Current Student</option>
 
           </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-300 mb-1.5">Your skills</label>
+          <SkillsPicker value={watch('skills') || []} onChange={skills => setValue('skills', skills, { shouldDirty: true, shouldValidate: true })} />
         </div>
 
         <div>

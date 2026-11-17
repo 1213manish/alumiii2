@@ -87,7 +87,7 @@ export default function LoginPage() {
             <input
               {...register('password')}
               type={showPass ? 'text' : 'password'}
-              placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢"
+              placeholder="Enter your password"
               className="input-field pr-12"
             />
             <button type="button" onClick={() => setShowPass(!showPass)}
@@ -107,7 +107,7 @@ export default function LoginPage() {
       <div className="mt-8 p-5 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p className="text-slate-700 dark:text-slate-300 font-semibold mb-3 flex items-center gap-2">
           <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Demo accounts ? password: password
+          Demo accounts - password: password
         </p>
         <div className="grid grid-cols-2 gap-2.5">
           {[
