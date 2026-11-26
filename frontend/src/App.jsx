@@ -15,6 +15,7 @@ import JobDetailPage from './pages/jobs/JobDetailPage';
 import StoriesPage from './pages/stories/StoriesPage';
 import StoryDetailPage from './pages/stories/StoryDetailPage';
 import AdminWorkspacePage from './pages/admin/AdminWorkspacePage';
+import ConnectionsPage from './pages/connections/ConnectionsPage';
 
 const portalPath = (user) => user?.role === 'student' ? '/jobs' : user?.role === 'admin' ? '/admin' : '/dashboard';
 const ProtectedRoute = ({ children }) => useAuthStore((s) => s.isAuthenticated) ? children : <Navigate to="/login" replace />;
@@ -34,7 +35,7 @@ const AdminRoute = ({ children }) => {
 export default function App() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const location = useLocation();
-  const isPortalPage = /^\/(dashboard|jobs|directory|profile|stories|admin)(\/|$)/.test(location.pathname);
+  const isPortalPage = /^\/(dashboard|jobs|directory|profile|stories|connections|admin)(\/|$)/.test(location.pathname);
   useEffect(() => {
     if (isPortalPage) {
       document.documentElement.classList.remove('dark');
@@ -53,6 +54,7 @@ export default function App() {
     <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/directory" element={<DirectoryPage />} />
+      <Route path="/connections" element={<ConnectionsPage />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/profile/:id" element={<ProfilePage />} />
       <Route path="/jobs" element={<JobsPage />} />
