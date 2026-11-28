@@ -360,7 +360,7 @@
 .skills-picker__input-wrap>input { width:100%; min-height:43px; padding:10px 12px; border:1px solid #dce3ec; border-radius:13px; outline:0; color:#334155; background:rgba(255,255,255,.88); font-size:12px; transition:border-color .18s,box-shadow .18s; }
 .skills-picker__input-wrap>input:focus { border-color:#e9a16d; box-shadow:0 0 0 3px rgba(232,117,36,.1); }
 .skills-picker__input-wrap>input::placeholder { color:#9aa3b2; }
-.skills-picker__suggestions { position:absolute; z-index:45; top:calc(100% + 5px); right:0; left:0; overflow:hidden; padding:5px; border:1px solid #e5eaf1; border-radius:13px; background:rgba(255,255,255,.98); box-shadow:0 12px 30px rgba(35,48,72,.13); }
+.skills-picker__suggestions { position:relative; z-index:2; overflow:hidden; margin-top:-3px; padding:5px; border:1px solid #e5eaf1; border-radius:13px; background:rgba(255,255,255,.98); box-shadow:0 8px 20px rgba(35,48,72,.08); }
 .skills-picker__suggestions>button,.skills-picker__add { display:flex; width:100%; align-items:center; justify-content:space-between; gap:9px; padding:9px 10px; border-radius:9px; color:#526075; text-align:left; font-size:11px; font-weight:650; }
 .skills-picker__suggestions>button:hover,.skills-picker__add:hover { color:#a84e14; background:#fff4ea; }
 .skills-picker__add { justify-content:flex-start; border-top:1px solid #eef0f4; border-radius:0; color:#b45309; }
