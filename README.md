@@ -40,6 +40,6 @@ The seed command creates a student, an admin, and several alumni, plus sample jo
 
 - Students maintain skills profiles, browse skill matches, apply, and review application statuses on their dashboard.
 - Alumni maintain directory profiles, post jobs, review applications for their own jobs, send and receive connection requests, and publish stories.
-- Administrators manage users and portal content through Django admin and can post opportunities.
+- Administrators manage users and roles, remove job postings, review submitted stories, news, and donation requests, and post opportunities from the in-app Admin workspace.
 
-The API is at `http://127.0.0.1:8000/api/v1/`; Django admin is at `http://127.0.0.1:8000/admin/`.
+The API is at `http://127.0.0.1:8000/api/v1/`. New community posts remain pending until an administrator approves them.
