@@ -83,3 +83,69 @@ The administrator workspace is part of the React application. Administrators can
 - Remove active job postings from the board while retaining submitted applications.
 
 The portal workspace does not direct administrators to the Django administration site.
+
+## 4. System Architecture
+
+Alumii uses a client-server architecture. The React single-page application sends JSON requests to the Django REST API. The API validates requests, applies role-based rules, and reads or updates the SQLite database.
+
+```mermaid
+flowchart LR
+    Browser[React web client] -->|JSON over HTTP| API[Django REST Framework API]
+    API --> DB[(SQLite database)]
+    Browser -->|JWT access token| API
+```
+
+### 4.1 Technology Stack
+
+| Layer | Technologies |
+|:---|:---|
+| Frontend | React 19, Vite 8, React Router, Tailwind CSS, Axios |
+| Frontend state and requests | TanStack Query, Zustand |
+| Backend | Django 5.2, Django REST Framework |
+| Authentication | JSON Web Tokens using Simple JWT |
+| Database | SQLite for local development |
+| Icons and interface utilities | Lucide React, React Hot Toast, React Hook Form, Zod |
+
+Exact dependency ranges are recorded in `backend/requirements.txt` and `frontend/package.json`.
+
+## 5. Data Model
+
+The Django application uses these main entities:
+
+| Entity | Purpose and key relationships |
+|:---|:---|
+| User | Student, alumni, or administrator account; stores profile information and a many-to-many relationship with skills. |
+| Skill | Reusable skill name associated with users and job postings. |
+| Job | Opportunity with a poster, type, location, deadline, salary range, and required skills. `is_active` controls whether it appears on the job board. |
+| Application | Connects a student to a job and stores the application status and cover letter. A student can apply only once to a given job. |
+| Connection | Connects a requester to an alumni recipient and tracks pending, accepted, or declined status. |
+| Story | Community post with a category and moderation status. Categories include achievement, news, blog, and donation request; statuses include pending, approved, and rejected. |
+
+## 6. API Summary
+
+The API base path is `/api/v1/`. Authentication uses access and refresh JWTs. The main routes include:
+
+| Method | Route | Purpose |
+|:---|:---|:---|
+| POST | `/auth/register` | Register a student or alumni account. |
+| POST | `/auth/login` | Obtain JWT tokens. |
+| POST | `/auth/refresh` | Refresh an access token. |
+| GET / PATCH | `/auth/me` | Read or update the current profile. |
+| GET | `/skills` | List known skills for suggestions. |
+| GET / POST | `/jobs` | List active jobs or create an authorized posting. |
+| GET | `/jobs/{id}` | View job details. |
+| POST | `/jobs/{id}/apply` | Apply to a job as a student. |
+| GET | `/applications/mine` | List the current student's applications. |
+| GET | `/directory` | Search and filter alumni. |
+| POST | `/alumni/{id}/connect` | Create or retrieve a connection request. |
+| GET | `/connections/requests` | List incoming alumni requests or the student's sent requests. |
+| PATCH | `/connections/requests/{id}` | Accept or decline an incoming request as its alumni recipient. |
+| GET / POST | `/stories` | List approved community posts or submit a post for review. |
+| GET | `/admin/overview` | Read administrator metrics. |
+| GET / POST | `/admin/users` | List or create users. |
+| PATCH / DELETE | `/admin/users/{id}` | Edit or delete a user. |
+| DELETE | `/admin/jobs/{id}` | Remove a job from the active board. |
+| GET | `/admin/stories` | List community posts for administrator review. |
+| PATCH | `/admin/stories/{id}/review` | Approve or reject a post. |
+
+Administrator routes require an administrator account. Other routes enforce role-specific rules where relevant.
