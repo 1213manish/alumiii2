@@ -42,7 +42,6 @@ export default function LoginPage() {
         toast.error('Login failed: invalid response');
         return;
       }
-
       if (user.name) {
         toast.success(`Welcome back, ${user.name}!`);
       }
@@ -141,5 +140,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-

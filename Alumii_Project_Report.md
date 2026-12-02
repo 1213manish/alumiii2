@@ -149,3 +149,83 @@ The API base path is `/api/v1/`. Authentication uses access and refresh JWTs. Th
 | PATCH | `/admin/stories/{id}/review` | Approve or reject a post. |
 
 Administrator routes require an administrator account. Other routes enforce role-specific rules where relevant.
+
+## 7. Local Setup
+
+### 7.1 Backend
+
+From the project root, run:
+
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo_data
+python manage.py runserver 127.0.0.1:8000
+```
+
+### 7.2 Frontend
+
+In another terminal, run:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend defaults to `http://127.0.0.1:8000/api/v1/`. To override the API address, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL`.
+
+### 7.3 Demo Data
+
+The `seed_demo_data` command creates demonstration accounts, alumni profiles, skills, jobs, applications, pending connection requests, and approved sample stories. The seeded demo password is `password`. The command refuses to run when Django `DEBUG` is disabled. Do not use the demo credentials in a deployed environment.
+
+## 8. Security and Validation
+
+- Django stores passwords using its password hashing system.
+- JWT authentication is used for signed-in API requests.
+- Administrator endpoints use Django's staff permission and administrator-role checks.
+- Job creation is limited to alumni and administrators; applications are limited to students.
+- Job deadlines are checked in both the browser form and the API serializer.
+- Community posts are hidden from the public list until approved.
+- User registration does not allow self-selection of the administrator role.
+
+## 9. Verification
+
+The current implementation was verified with:
+
+- Frontend production build: `npm run build` — passed.
+- Django system check: `python manage.py check` — passed.
+- Migration consistency: `python manage.py makemigrations --check --dry-run` — no model changes were pending.
+- Local migration `0002_connection_story_workflows` was applied to the development database.
+
+These checks confirm that the project builds and Django configuration is valid. They are not a substitute for end-to-end testing in a deployed environment.
+
+## 10. Limitations and Future Work
+
+- The project currently uses SQLite for local development; a production database and deployment configuration have not been documented here.
+- No public deployment URL is available in this report.
+- Donation-request posts do not collect money or process payments.
+- Event management, mentorship scheduling, direct messaging, email verification, and password recovery are outside the current Django implementation.
+- Connection requests have in-app status and review; email or push notifications are not implemented.
+- Production deployment should use environment-managed secrets, HTTPS, appropriate `DEBUG` and host settings, and production database configuration.
+
+## 11. Repository and Deployment
+
+**GitHub:** [https://github.com/1213manish/alumiii2](https://github.com/1213manish/alumiii2)
+**Deployment:** No public deployment URL is currently available.
+
+## Appendix A. Important Project Files
+
+| Path | Contents |
+|:---|:---|
+| `backend/core/models.py` | Django data models. |
+| `backend/core/serializers.py` | API validation and JSON representations. |
+| `backend/core/views.py` | API behavior and role checks. |
+| `backend/core/urls.py` | Versioned API routes. |
+| `backend/core/management/commands/seed_demo_data.py` | Local demo data command. |
+| `frontend/src/pages/` | User-facing pages for jobs, dashboard, profile, directory, stories, connections, and admin. |
+| `frontend/src/components/SkillsPicker.jsx` | Shared skill suggestions and selection control. |
+| `README.md` | Quick start instructions. |

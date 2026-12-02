@@ -214,4 +214,3 @@ class StoryListView(generics.ListCreateAPIView):
 
 class StoryDetailView(generics.RetrieveAPIView):
     queryset = Story.objects.select_related('author'); serializer_class = StorySerializer; permission_classes = [permissions.AllowAny]
-

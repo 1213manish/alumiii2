@@ -139,4 +139,3 @@ class StorySerializer(serializers.ModelSerializer):
         model = Story
         fields = ['id','title','content','category','author','created_at','is_featured','status']
         read_only_fields = ['id','author','created_at','is_featured','status']
-
